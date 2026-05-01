@@ -1,0 +1,5 @@
+pyswip
+pillow
+numpy
+tensorflow-cpu
+gradio
