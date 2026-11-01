@@ -1,258 +1,126 @@
-# 🌿 Smart Crop Disease Detector
+<div align="center">
 
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Python 3.8+](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+<img src="docs/hero.jpg" alt="Smart Crop Disease Detector: upload a leaf photo, get a diagnosis and treatment plan" width="760">
 
-A hybrid AI system that diagnoses crop diseases from leaf images using **deep learning (CNN)** and **expert reasoning (PROLOG)**, providing targeted treatment and prevention advice tailored to farm conditions.
+# Smart Crop Disease Detector
 
-## What It Does
+### Snap a leaf. Get a diagnosis and a treatment plan.
 
-Upload a photo of a diseased leaf, and the system will:
+![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=flat-square&logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-CNN-FF6F00?style=flat-square&logo=tensorflow&logoColor=white)
+![Prolog](https://img.shields.io/badge/SWI--Prolog-Expert%20System-E3342F?style=flat-square)
+![Gradio](https://img.shields.io/badge/Gradio-UI-F97316?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
-1. **🤖 Classify the Disease** — CNN model analyzes the image and identifies the disease
-2. **🧠 Expert Reasoning** — PROLOG knowledge base queries context-specific treatments
-3. **📋 Actionable Recommendations** — Returns treatments, preventions, and urgency levels based on:
-   - Current growth stage (seedling, vegetative, flowering, harvest)
-   - Weather conditions (dry, normal, wet)
-   - Crop type (tomato, potato, corn, wheat)
+</div>
 
-## Key Features
+---
 
-- **Multi-Crop Support** — Detects diseases across tomato, potato, corn, and wheat
-- **10 Disease Classes** — Including early/late blight, rust, leaf mold, and septoria
-- **Context-Aware Recommendations** — Treatments filtered by growth stage and weather
-- **Urgency Classification** — Immediate action vs. monitoring priorities
-- **Hybrid AI Architecture** — CNN for image analysis + PROLOG for expert knowledge
-- **Web Interface** — Gradio-powered UI for easy accessibility
-- **Confidence Scoring** — Displays model confidence with alternative predictions
+## ⚡ What it does
 
-## Supported Diseases
+A hybrid AI that **sees** the disease with deep learning and **reasons** about the cure with an expert system.
+
+1. 🤖 **CNN classifies** the leaf image into one of 10 classes (MobileNet transfer learning)
+2. 🧠 **Prolog reasons** about treatments, filtered by growth stage and recent weather
+3. 📋 **You get** treatments, prevention steps, and an urgency level, plus a confidence score and alternative predictions when the model isn't sure
+
+## 📊 By the numbers
+
+| | |
+|---|---|
+| **94.4%** | classification accuracy |
+| **10** | classes across 4 crops (including healthy) |
+| **374** | facts and rules in the Prolog knowledge base |
+| **65%** | confidence threshold; below it, the UI shows the top alternatives |
+
+## 🌱 What it covers
 
 | Crop | Diseases |
-|------|----------|
-| **Tomato** | Early Blight, Late Blight, Leaf Mold |
-| **Potato** | Early Bllight, Late Blight |
-| **Corn** | Common Rust, Northern Leaf Blight |
-| **Wheat** | Leaf Rust, Septoria |
+|---|---|
+| 🍅 **Tomato** | Early Blight · Late Blight · Leaf Mold |
+| 🥔 **Potato** | Early Blight · Late Blight |
+| 🌽 **Corn** | Common Rust · Northern Leaf Blight |
+| 🌾 **Wheat** | Leaf Rust · Septoria |
 
-## Getting Started
+Recommendations adapt to **growth stage** (seedling · vegetative · flowering · harvest) and **weather** (dry · normal · wet).
 
-### Prerequisites
+## 🚀 Run it in 60 seconds
 
-- **Python 3.8+**
-- **SWI-Prolog** installed on your system
-  - Ubuntu/Debian: `sudo apt-get install swi-prolog`
-  - macOS: `brew install swi-prolog`
-  - Windows: Download from [swi-prolog.org](https://www.swi-prolog.org/download/stable)
+The trained model is already in `models/`. You only need SWI-Prolog installed on your system:
 
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Jo-hn-bit/crop-disease-detector.git
-   cd crop-disease-detector
-   ```
-
-2. **Install Python dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Add the trained model:**
-   - Place your trained CNN model (`crop_disease_model.h5`) in the `models/` directory
-   - The model should output 10 classes in alphabetical order (see `cnn_classifier.py`)
-
-### Running the Application
-
-Start the web interface:
+- Ubuntu/Debian: `sudo apt-get install swi-prolog`
+- macOS: `brew install swi-prolog`
+- Windows: [download SWI-Prolog](https://www.swi-prolog.org/download/stable)
 
 ```bash
+git clone https://github.com/Muhammad-Faizan-DS/crop-disease-detector.git
+cd crop-disease-detector
+pip install -r requirements.txt
 python app.py
 ```
 
-The interface will launch at `http://localhost:7860`
+Open **http://localhost:7860**, upload a leaf photo, pick the crop, growth stage and weather, and hit **Diagnose**.
 
-### Testing Components
-
-**Test the CNN classifier:**
-```bash
-python cnn_classifier.py
-```
-
-**Test the PROLOG engine:**
-```bash
-python prolog_engine.py
-```
-
-## Usage Example
+Use it from Python:
 
 ```python
 from cnn_classifier import CropDiseaseClassifier
 from prolog_engine import CropDiseaseExpert
 
-# Initialize components
-classifier = CropDiseaseClassifier()
-expert = CropDiseaseExpert()
-
-# Predict disease from image
-result = classifier.predict("leaf_image.jpg")
-disease = result["disease"]  # e.g., "tomato_early_blight"
-confidence = result["confidence"]
-
-# Get expert recommendations
-diagnosis = expert.get_diagnosis(
-    disease_label=disease,
-    growth_stage="vegetative",
-    weather="wet"
+result = CropDiseaseClassifier().predict("leaf_image.jpg")
+diagnosis = CropDiseaseExpert().get_diagnosis(
+    disease_label=result["disease"], growth_stage="vegetative", weather="wet"
 )
-
-print(f"Disease: {diagnosis['disease']}")
-print(f"Urgency: {diagnosis['urgency_label']}")
-print(f"Treatments: {diagnosis['treatments']}")
-print(f"Prevention: {diagnosis['preventions']}")
+print(diagnosis["disease"], diagnosis["urgency_label"])
+print(diagnosis["treatments"])
 ```
 
-## Project Structure
+## 🧠 How it works
 
 ```
-crop-disease-detector/
-├── app.py                    # Gradio web interface
-├── cnn_classifier.py         # CNN disease classification
-├── prolog_engine.py          # PROLOG expert system bridge
-├── models/                   # Pre-trained models
-│   └── crop_disease_model.h5 (download/train separately)
-├── prolog/                   # PROLOG knowledge base
-│   └── knowledge_base.pl     # Disease info, treatments, rules
-├── requirements.txt          # Python dependencies
-├── packages.txt              # System packages (swi-prolog)
-├── LICENSE                   # MIT License
-└── README.md                 # This file
+ leaf photo ──► CNN (MobileNet, 128×128) ──► disease + confidence
+                                                   │
+ growth stage + weather ─────────────────────────► Prolog knowledge base
+                                                   │
+                                      treatments · prevention · urgency
 ```
 
-## Architecture
+The Prolog side encodes rules such as *"recommend a treatment only if it is safe at the current growth stage"*:
 
-### CNN Classifier (`cnn_classifier.py`)
-- **Model:** MobileNet transfer learning
-- **Input:** 128×128 RGB leaf image
-- **Output:** 10-class disease prediction with confidence scores
-- **Confidence Threshold:** 65% (flags low-confidence predictions)
-
-### PROLOG Engine (`prolog_engine.py`)
-- **Knowledge Base:** 374 facts + rules covering:
-  - Disease descriptions and spread rates
-  - Treatment methods and application frequencies
-  - Growth stage safety constraints
-  - Weather-based prevention strategies
-  - Urgency classification logic
-
-### Integration (`app.py`)
-- Orchestrates CNN → PROLOG → formatted output pipeline
-- Handles errors gracefully (missing models, Prolog unavailable)
-- Formats results as markdown for readability
-
-## Configuration
-
-### Model Classes
-Defined in `cnn_classifier.py`, must match training data:
-```python
-CLASS_NAMES = [
-    "corn_common_rust",
-    "corn_northern_leaf_blight",
-    "healthy",
-    "potato_early_blight",
-    "potato_late_blight",
-    "tomato_early_blight",
-    "tomato_late_blight",
-    "tomato_leaf_mold",
-    "wheat_leaf_rust",
-    "wheat_septoria",
-]
-```
-
-### Growth Stages & Weather
-Available inputs in the UI:
-- **Growth Stages:** seedling, vegetative, flowering, harvest
-- **Weather Conditions:** dry, normal, wet
-
-## Knowledge Base
-
-The PROLOG knowledge base (`prolog/knowledge_base.pl`) contains:
-
-- **150+ treatment definitions** — specific methods and frequencies
-- **Disease urgency rules** — based on spread rate (slow/moderate/fast)
-- **Stage-safety constraints** — which treatments are safe at each growth stage
-- **Prevention strategies** — weather-dependent actions
-
-Example rule from the knowledge base:
 ```prolog
-% Recommend treatment if it's safe at the current growth stage
 recommend_treatment(Disease, GrowthStage, TreatmentName, Method, Frequency) :-
     treatment(Disease, TreatmentName, Method, Frequency),
     stage_safe(TreatmentName, GrowthStage).
 ```
 
-## Dependencies
-
-### Python Packages
-- **gradio** — Web interface
-- **tensorflow-cpu** — CNN inference
-- **pyswip** — Python-PROLOG bridge
-- **pillow** — Image processing
-- **numpy** — Numerical operations
-
-### System Packages
-- **swi-prolog** — Logic programming engine
-
-## Troubleshooting
-
-### Error: "Model file not found"
-- Ensure `crop_disease_model.h5` exists in `models/` directory
-- The app will auto-search subdirectories for `.h5` files
-
-### Error: "SWI-Prolog is missing"
-- Install SWI-Prolog (see Prerequisites)
-- Verify `which swipl` returns the path
-- Check that `knowledge_base.pl` is in `prolog/` directory
-
-### Low confidence predictions
-- The UI displays top 3 alternatives when confidence < 65%
-- High-quality, well-lit leaf images improve accuracy
-- Ensure leaf fills most of the frame
-
-## Contributing
-
-Contributions are welcome! To contribute:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit changes (`git commit -am 'Add your feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
-### Development Areas
-- Expand disease coverage (more crops and diseases)
-- Improve PROLOG knowledge base with regional treatment variations
-- Implement model training pipeline
-- Add mobile app wrapper for field use
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Support & Documentation
-
-- **Issues:** [GitHub Issues](https://github.com/Jo-hn-bit/crop-disease-detector/issues)
-- **Pull Requests:** [GitHub PRs](https://github.com/Jo-hn-bit/crop-disease-detector/pulls)
-- **Knowledge Base:** See `prolog/knowledge_base.pl` for treatment and disease definitions
-
-## Citation
-
-If you use this project in your research or application, please cite:
+## 📁 Project map
 
 ```
-Crop Disease Detector (2026). GitHub. Retrieved from https://github.com/Jo-hn-bit/crop-disease-detector
+crop-disease-detector/
+├── app.py               # Gradio web interface (CNN → Prolog → formatted result)
+├── cnn_classifier.py    # model loading + prediction
+├── prolog_engine.py     # Python ↔ SWI-Prolog bridge (pyswip)
+├── prolog/knowledge_base.pl
+├── models/crop_disease_model.h5
+└── packages.txt         # system packages (swi-prolog) for hosted deployments
 ```
+
+## 🔧 Troubleshooting
+
+- **"SWI-Prolog is missing"**: install it (see above) and check that `which swipl` finds it.
+- **Low-confidence result**: use a well-lit photo with the leaf filling most of the frame.
+
+## 🗺️ Ideas for next
+
+- More crops and diseases
+- Regional treatment variations in the knowledge base
+- A training pipeline in the repo (the model was trained in Colab)
+- A mobile wrapper for use in the field
 
 ---
 
-**Built with ❤️ for sustainable agriculture** — AI2704 Programming for AI, Spring 2026
+<div align="center">
+
+Built by [**Muhammad Faizan**](https://github.com/Muhammad-Faizan-DS) for *AI2704 Programming for AI* (Spring 2026) · MIT licensed
+
+</div>
